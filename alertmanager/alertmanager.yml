@@ -1,0 +1,31 @@
+# Alertmanager configuration with Telegram ChatOps routing
+
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ['alertname', 'severity', 'environment']
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1h
+  receiver: 'telegram-alerts-receiver'
+
+receivers:
+  - name: 'telegram-alerts-receiver'
+    telegram_configs:
+      # Replace with your actual Bot Token from Telegram @BotFather (e.g. 123456789:ABCdefGhI...)
+      - bot_token: 'YOUR_TELEGRAM_BOT_TOKEN_PLACEHOLDER'
+        # Replace with your actual Telegram User Chat ID or Channel ID (e.g. 987654321)
+        chat_id: 999999999
+        send_resolved: true
+        message: |-
+          *🚨 Alert status: {{ .Status | toUpper }}*
+          
+          *Alertname:* `{{ .CommonLabels.alertname }}`
+          *Severity:* `{{ .CommonLabels.severity | toUpper }}`
+          *Environment:* `{{ .CommonLabels.environment }}`
+          
+          *Summary:* {{ .CommonAnnotations.summary }}
+          *Description:* {{ .CommonAnnotations.description }}
+          
+          _Triggered at: {{ (index .Alerts 0).StartsAt.Format "2006-01-02 15:04:05 MST" }}_

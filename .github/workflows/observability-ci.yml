@@ -1,0 +1,44 @@
+name: "Observability Config Validation"
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-observability:
+    name: "Validate Prometheus & Alertmanager Configs"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Promtool & Amtool
+        run: |
+          # Download Prometheus release to extract promtool
+          PROM_VERSION="2.45.0"
+          curl -L -s "https://github.com/prometheus/prometheus/releases/download/v${PROM_VERSION}/prometheus-${PROM_VERSION}.linux-amd64.tar.gz" | tar xz
+          sudo mv prometheus-${PROM_VERSION}.linux-amd64/promtool /usr/local/bin/
+          promtool --version
+
+          # Download Alertmanager release to extract amtool
+          AM_VERSION="0.25.0"
+          curl -L -s "https://github.com/prometheus/alertmanager/releases/download/v${AM_VERSION}/alertmanager-${AM_VERSION}.linux-amd64.tar.gz" | tar xz
+          sudo mv alertmanager-${AM_VERSION}.linux-amd64/amtool /usr/local/bin/
+          amtool --version
+
+      - name: Validate Prometheus Configuration
+        run: |
+          promtool check config prometheus/prometheus.yml
+
+      - name: Validate Prometheus Alert Rules
+        run: |
+          promtool check rules prometheus/alert.rules.yml
+
+      - name: Validate Alertmanager Configuration
+        run: |
+          amtool check-config alertmanager/alertmanager.yml

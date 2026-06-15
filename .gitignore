@@ -1,0 +1,11 @@
+# Ignore Node dependencies in app folder
+app/node_modules/
+app/npm-debug.log*
+
+# Ignore local secret configurations
+.env
+.env.local
+
+# OS system files
+.DS_Store
+Thumbs.db
